@@ -1,6 +1,7 @@
 namespace sap.capire.travels;
 
 using { sap, managed, Country, Currency } from '@sap/cds/common';
+using from 'com.sap.cds/ai';
 using {
   sap.capire.xflights.Flights,
   sap.capire.xflights.Supplements,
