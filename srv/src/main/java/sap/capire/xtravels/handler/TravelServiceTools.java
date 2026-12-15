@@ -37,11 +37,8 @@ public class TravelServiceTools implements EventHandler {
             .getService()
             .run(
                 Select.from(FLIGHTS)
-                    .where(
-                        f ->
-                            f.ID()
-                                .eq(context.getFlightID())
-                                .and(f.date().eq(context.getFlightDate())))
+                    .where(f ->
+                        f.ID().eq(context.getFlightID()).and(f.date().eq(context.getFlightDate())))
                     .columns(f -> f.price(), f -> f.currency_code()))
             .single();
 

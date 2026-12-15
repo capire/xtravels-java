@@ -115,7 +115,7 @@ class FederationHandler implements EventHandler {
             return dataService.run(context.getCqn());
           };
       Function<Throwable, Result> replicated =
-          (t) -> {
+          t -> {
             logger.warn("Serving replicas of '{}'", target.getQualifiedName());
             return db.run(context.getCqn());
           };
@@ -174,10 +174,9 @@ class FederationHandler implements EventHandler {
         runtime
             .requestContext()
             .modifyParameters(p -> p.setLocale(null))
-            .run(
-                requestContext -> {
-                  return dataService.run(select);
-                });
+            .run(requestContext -> {
+              return dataService.run(select);
+            });
     if (remote.rowCount() == 1) {
       logger.info("Replicating '{}' with keys '{}'", entity.getQualifiedName(), keys);
       db.run(Upsert.into(entity).entry(remote.single()));
@@ -188,11 +187,10 @@ class FederationHandler implements EventHandler {
     List<Selectable> columns = new ArrayList<>(List.of(CQL.star()));
     entity
         .compositions()
-        .forEach(
-            co -> {
-              CdsEntity target = entity.getTargetOf(co.getName());
-              columns.add(CQL.to(co.getName()).expand(expandCompositions(target)));
-            });
+        .forEach(co -> {
+          CdsEntity target = entity.getTargetOf(co.getName());
+          columns.add(CQL.to(co.getName()).expand(expandCompositions(target)));
+        });
     return columns;
   }
 }
