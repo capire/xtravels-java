@@ -51,6 +51,7 @@ import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -77,6 +78,7 @@ class FederationHandler implements EventHandler {
   @On(serviceType = ApplicationLifecycleService.class)
   void initialLoad(ApplicationPreparedEventContext context) {
     if (env.getProperty("skip-initial-load", Boolean.class, false)) return;
+    if (env.acceptsProfiles(Profiles.of("with-mtx"))) return;
 
     // initial load for Flights
     logger.info("Performing initial load for Flights");
@@ -90,7 +92,7 @@ class FederationHandler implements EventHandler {
             Select.from(FLIGHTS).where(CQL.in(List.of(Flights.ID, Flights.DATE), bookingFlights)));
     db.run(Upsert.into(FLIGHTS).entries(remoteFlights));
 
-    // intial load for Supplements
+    // initial load for Supplements
     logger.info("Performing initial load for Supplements");
     var bookingSupplements =
         db.run(
